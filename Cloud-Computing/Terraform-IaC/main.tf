@@ -1,0 +1,19 @@
+
+terraform {
+  required_providers {
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.9"
+    }
+  }
+}
+
+resource "local_file" "student_file" {
+  filename = "${path.module}/student.txt"
+
+  content = <<-EOT
+    Welcome to Infrastructure as Code!
+    Created using Terraform.
+    This file is managed by Terraform.
+  EOT
+}
