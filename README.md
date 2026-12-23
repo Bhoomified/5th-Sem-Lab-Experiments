@@ -1,107 +1,101 @@
-# 5th Semester Lab Experiments
+<div align="center">
 
-This repository contains my 5th semester laboratory experiments, implementations, outputs, screenshots, and learning notes across all practical lab courses.
+**SEMESTER 05 &nbsp; / &nbsp; COMPUTER SCIENCE & ENGINEERING**
 
----
+# Cloud Computing · Parallel & GPU Computing
 
-## 📌 Overview
+**How does a service keep running when a pod disappears?**  
+**How much faster is a GPU once the data has to travel?**
 
-| Property | Details |
-| :--- | :--- |
-| **Semester** | 5th Semester (B.Tech / B.E. Computer Science & Engineering) |
-| **Purpose** | A comprehensive record of laboratory practicals, source implementations, performance analysis, benchmark observations, and learning documentation. |
-| **Status** | 🔄 Active / In Progress |
+[Cloud Computing](#cloud-computing) &nbsp; · &nbsp; [Parallel & GPU Computing](#parallel--gpu-computing) &nbsp; · &nbsp; [Tech stack](#tech-stack)
 
----
-
-## 📚 Courses & Curricula
-
-### ☁️ Cloud Computing
-Experiments exploring cloud computing architectures, bare-metal and hosted virtualization, hypervisors (Type-1 & Type-2), virtual machine lifecycle management, cloud storage configuration, and containerized workload performance.
-
-- **Primary Stack / Tools:** Linux, KVM/QEMU, VirtualBox, Docker, OpenStack / AWS / GCP CLI, CloudSim.
-- **Directory:** [`Cloud-Computing/`](./Cloud-Computing/)
-
-### ⚡ Parallel Computing & GPU
-Experiments focused on high-performance parallel programming, multi-core CPU threading, GPU hardware architecture, CUDA kernel development, synchronization primitives, memory hierarchy optimization, and parallel speedup analysis.
-
-- **Primary Stack / Tools:** C/C++, OpenMP, MPI, NVIDIA CUDA Toolkit, `nvcc`, Nsight Systems/Compute, GNU Gprof.
-- **Directory:** [`Parallel-Computing-GPU/`](./Parallel-Computing-GPU/)
+</div>
 
 ---
 
-## 📂 Repository Structure
+Two experiments changed how I read a benchmark. In Kubernetes, I scaled an application to five replicas and counted how many requests each one served. In CUDA, I timed the same computation twice, changing where I started and stopped the clock. Both taught me to ask **what a number actually measures** before using it to defend a design choice.
 
-```text
-Lab-Experiments/
-│
-├── Cloud-Computing/
-│   ├── README.md
-│   ├── Experiment-01/
-│   ├── Experiment-02/
-│   ├── Experiment-03/
-│   └── ...
-│
-├── Parallel-Computing-GPU/
-│   ├── README.md
-│   ├── Experiment-01/
-│   ├── Experiment-02/
-│   ├── Experiment-03/
-│   └── ...
-│
-└── README.md
-```
+<table>
+<tr>
+<td width="50%" valign="top">
 
----
+### 100 requests · 5 pods
 
-## 🧪 Laboratory Progress & Status
+**23 &nbsp; / &nbsp; 30 &nbsp; / &nbsp; 15 &nbsp; / &nbsp; 20 &nbsp; / &nbsp; 12**
 
-### ☁️ Cloud Computing Practicals
+Every replica served traffic. The busiest handled 2.5 times as many requests as the quietest. I learned to check the distribution behind a successful response.
 
-| Experiment | Topic / Title | Status |
-| :---: | :--- | :---: |
-| **01** | Virtualization & Hypervisor Setup (Type-1 / Type-2) | 🔄 In Progress |
-| **02** | Virtual Machine Provisioning, Networking & Resource Slicing | ⏳ Pending |
-| **03** | Cloud Storage & Object Store Configuration | ⏳ Pending |
-| **04** | Containerization & Workload Orchestration | ⏳ Pending |
+[Inspect the Kubernetes test →](./Cloud-Computing/Exp-04-Load-balancing-kubernetes/)
 
-### ⚡ Parallel Computing & GPU Practicals
+</td>
+<td width="50%" valign="top">
 
-| Experiment | Topic / Title | Status |
-| :---: | :--- | :---: |
-| **01** | Multi-threaded Parallel Execution with OpenMP | 🔄 In Progress |
-| **02** | Distributed Memory Architecture & Communication via MPI | ⏳ Pending |
-| **03** | NVIDIA CUDA Kernel Programming & Thread Hierarchy | ⏳ Pending |
-| **04** | Shared vs. Global GPU Memory Performance Profiling | ⏳ Pending |
+### 36.75× → 10.93×
 
----
+**Kernel only → end to end**
 
-## 📑 Experiment Standard Structure
+In the first CUDA run, including transfers and synchronization brought the measured speedup down to 10.93×. That second figure is what I’d use to describe the full operation.
 
-Each experiment directory follows a consistent documentation layout:
+[Inspect the CUDA timings →](./Parallel-Computing-GPU/EXP-5-Neural-Network-in-CUDA/)
 
-- **`Aim`** — Core objective and expected learning outcome.
-- **`Requirements`** — Hardware, operating system, compilers, drivers, and software libraries needed.
-- **`Theory`** — Conceptual foundations, mathematical formulations, and architectural diagrams.
-- **`Procedure & Configuration`** — Step-by-step setup, configuration steps, and environment tuning.
-- **`Implementation`** — Commented source code, build scripts, and execution commands.
-- **`Screenshots & Outputs`** — Terminal logs, verification screenshots, and captured output files.
-- **`Observations & Performance Analysis`** — Speedup curves, memory bandwidth utilization, or virtualization overhead.
-- **`Conclusion`** — Key takeaways, limitations encountered, and potential optimizations.
+</td>
+</tr>
+</table>
 
----
+## Cloud Computing
 
-## 🛠️ Environment & Prerequisites
+I started with the machine running an application. By the end, I could trace a request across services, deliberately take a dependency offline and explain how the failure reached the client.
 
-Ensure the following toolchains are installed to replicate these experiments:
+| Lab | What I tested | What I learned |
+| --- | --- | --- |
+| [Hypervisor analysis](./Cloud-Computing/Exp-01-Hypervisor-Analysis/results/performance-analysis.md) | Compared Ubuntu guests on Proxmox VE and VMware Workstation. | Where the hypervisor sits and how the host affects a comparison. |
+| [VM vs. container](./Cloud-Computing/Exp-02-Vm-vs-container-performance/) | Benchmarked CPU, memory, disk I/O and two FastAPI endpoints, with Docker running inside the Ubuntu VM. | How to control resource limits and separate hardware benchmarks from application throughput. |
+| [Hospital microservices](./Cloud-Computing/Exp-03-Hospital-Management-Microservices/) | Stopped the patient service and observed an HTTP `503` from the appointment API. | A process can be running while a request fails. Dependency checks help explain why. |
+| [Kubernetes load balancing](./Cloud-Computing/Exp-04-Load-balancing-kubernetes/) | Sent 100 requests at three and five replicas, then tested pod replacement. | The Service routes traffic while the Deployment’s ReplicaSet restores the replica count. |
+| [Infrastructure as code](./Cloud-Computing/Terraform-IaC/main.tf) | Used Terraform’s local provider to manage a file. | How a resource definition describes the state Terraform should maintain. |
 
-- **Operating System:** Ubuntu 22.04 LTS / Linux or WSL2 (with GPU passthrough enabled)
-- **Compiler Support:** `gcc`/`g++` (v11+), `nvcc` (CUDA 12.x+)
-- **Virtualization Support:** Intel VT-x / AMD-V enabled in BIOS/UEFI
+**Lab evaluations** &nbsp; [Library management](./Cloud-Computing/Evaluation/01-Microservice_Library_Management/) connected books, members and loans through separate APIs. [Resource quotas](./Cloud-Computing/Evaluation/02-Resource-Quota/) showed me how to distinguish a container limit violation from a namespace running out of capacity.
 
----
+## Parallel & GPU Computing
 
-## 👤 Author & Academic Integrity
+I used matrix multiplication to study three ways to organize the same work. Keeping the computation familiar made it easier to see what changed when threads shared memory or processes had to exchange data.
 
-- **Author:** 5th Semester CSE Student  
-- **Note:** All lab code and documentation are intended for educational and reference purposes in accordance with academic integrity guidelines.
+| Lab | How the work was organized | What I learned |
+| --- | --- | --- |
+| [Sequential C](./Parallel-Computing-GPU/exp-01-SequentialModelling/EXP-1-SequentialModelling.md) | Multiplied two 4,000 × 4,000 matrices on one thread. | Establish a baseline and verify the result before measuring speedup. |
+| [OpenMP](./Parallel-Computing-GPU/exp-02-openmp/02-OpenMP.md) | Split the outer loop across CPU threads. | Separate output rows let threads share inputs without competing to write the same result. |
+| [Open MPI](./Parallel-Computing-GPU/exp-03-mpi/03-MPI.md) | Distributed rows across four Ubuntu VMs, broadcast the second matrix and gathered the output. | Data movement becomes part of the algorithm when each process owns its memory. |
+| [Cache coherence](./Parallel-Computing-GPU/EXP-4-Cache-Coherence/false_sharing.c) | Compared adjacent and padded per-thread counters. | Even independent counters can slow each other down when they share a cache line. |
+| [CUDA neural network layers](./Parallel-Computing-GPU/EXP-5-Neural-Network-in-CUDA/) | Implemented matrix multiplication with bias, ReLU and sigmoid, then checked GPU outputs against the CPU. | Validate each kernel separately and report exactly what the timer includes. |
+
+**Team evaluation** &nbsp; In [parallel vector addition](./Parallel-Computing-GPU/lab-eval-parallel-vector-addition/), we varied vector size and thread count to see how much useful speedup each additional thread contributed.
+
+## Tech stack
+
+<div align="center">
+
+![Docker](https://img.shields.io/badge/Docker-1769AA?style=for-the-badge&logo=docker&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-6844BD?style=for-the-badge&logo=terraform&logoColor=white)
+![Python](https://img.shields.io/badge/Python-234D70?style=for-the-badge&logo=python&logoColor=white)
+![C](https://img.shields.io/badge/C-334155?style=for-the-badge&logo=c&logoColor=white)
+![CUDA](https://img.shields.io/badge/CUDA-477A08?style=for-the-badge&logo=nvidia&logoColor=white)
+
+</div>
+
+| Area | Technologies used |
+| --- | --- |
+| Virtualization & operating systems | Proxmox VE · VMware Workstation · UTM · Ubuntu · macOS |
+| APIs & containers | Python · Flask · FastAPI · HTTPX · Docker · Docker Compose |
+| Infrastructure & orchestration | Terraform · Kubernetes · kubectl · YAML |
+| Parallel programming | C · OpenMP · Open MPI · NVIDIA CUDA · CUDA events |
+
+## What I’ll take into my next project
+
+I now write down two things before a performance test starts — **what must stay correct** and **what the clock includes**. For a service, that means checking which replica answered and what happens when a dependency fails. For a GPU kernel, it means comparing the output with a CPU reference and accounting for the trip to device memory and back.
+
+<div align="center">
+
+[Browse cloud labs](./Cloud-Computing/) &nbsp; · &nbsp; [Browse PGC labs](./Parallel-Computing-GPU/)
+
+</div>
